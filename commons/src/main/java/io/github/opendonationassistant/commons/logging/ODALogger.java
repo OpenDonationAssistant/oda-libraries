@@ -106,6 +106,14 @@ public class ODALogger {
     logError(message, exception, Map.of("recipientId", recipientId));
   }
 
+  public void error(
+    String message,
+    Map<String, ?> context,
+    Exception exception
+  ) {
+    logError(message, exception, context);
+  }
+
   private void logError(String message, Exception exception, Map<String, ?> context) {
     restore(
       ERROR_KEY,

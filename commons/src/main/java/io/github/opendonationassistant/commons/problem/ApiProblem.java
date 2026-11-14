@@ -20,7 +20,7 @@ public final class ApiProblem {
     String title,
     String detail,
     @Nullable String instance,
-    String requestId
+    @Nullable String requestId
   ) {
     Objects.requireNonNull(status, "status");
     var builder = Problem.builder()
@@ -28,13 +28,24 @@ public final class ApiProblem {
       .withStatus(status)
       .withTitle(title)
       .withDetail(detail)
-      .with("code", code)
-      .with("id", requestId);
+      .with("code", code);
+    if (requestId != null && !requestId.isBlank()) {
+      builder.with("id", requestId);
+    }
     var instanceUri = uri(instance);
     if (instanceUri != null) {
       builder.withInstance(instanceUri);
     }
     return builder.build();
+  }
+
+  public static ThrowableProblem of(
+    Status status,
+    String code,
+    String title,
+    String detail
+  ) {
+    return of(status, code, title, detail, null, null);
   }
 
   private static @Nullable URI uri(@Nullable String value) {

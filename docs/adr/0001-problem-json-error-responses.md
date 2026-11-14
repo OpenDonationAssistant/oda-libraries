@@ -1,6 +1,7 @@
 # ADR 0001 — RFC 7807 error responses for unhandled and upstream failures
 
 - **Status:** accepted
+- **Superseded:** decision 4 is superseded by [ADR 0002](0002-shared-upstream-failure-handling.md) — the upstream handler now ships in `commons`
 - **Date:** 2026-11-08
 - **Issue:** oda-libraries — correct HTTP error responses for unhandled exceptions
 - **Owner:** oda-libraries

@@ -2,6 +2,7 @@ package io.github.opendonationassistant.commons.problem;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -35,6 +36,55 @@ class ApiProblemTest {
     assertEquals(CODE, problem.getParameters().get("code"));
     assertEquals(REQUEST_ID, problem.getParameters().get("id"));
     assertEquals(URI.create(INSTANCE), problem.getInstance());
+  }
+
+  @Test
+  void buildsBusinessProblemWithoutRequestIdAndInstance() {
+    var problem = ApiProblem.of(
+      Status.CONFLICT,
+      "nickname_taken",
+      "Nickname is already taken",
+      "Choose another nickname"
+    );
+
+    assertEquals(Status.CONFLICT, problem.getStatus());
+    assertEquals(URI.create("/problems/nickname_taken"), problem.getType());
+    assertEquals("Nickname is already taken", problem.getTitle());
+    assertEquals("Choose another nickname", problem.getDetail());
+    assertEquals("nickname_taken", problem.getParameters().get("code"));
+    assertFalse(problem.getParameters().containsKey("id"));
+    assertNull(problem.getInstance());
+  }
+
+  @Test
+  void nullRequestIdIsNotReported() {
+    var problem = ApiProblem.of(
+      Status.INTERNAL_SERVER_ERROR,
+      CODE,
+      TITLE,
+      DETAIL,
+      INSTANCE,
+      null
+    );
+
+    assertEquals(CODE, problem.getParameters().get("code"));
+    assertFalse(problem.getParameters().containsKey("id"));
+    assertEquals(URI.create(INSTANCE), problem.getInstance());
+  }
+
+  @Test
+  void blankRequestIdIsNotReported() {
+    var problem = ApiProblem.of(
+      Status.INTERNAL_SERVER_ERROR,
+      CODE,
+      TITLE,
+      DETAIL,
+      INSTANCE,
+      "   "
+    );
+
+    assertEquals(CODE, problem.getParameters().get("code"));
+    assertFalse(problem.getParameters().containsKey("id"));
   }
 
   @Test

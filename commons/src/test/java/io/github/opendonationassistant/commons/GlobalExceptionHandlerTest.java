@@ -9,12 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import io.github.opendonationassistant.commons.problem.ApiProblem;
+import io.github.opendonationassistant.commons.problem.UpstreamCallExceptionHandler;
 import io.micronaut.http.HttpRequest;
 import io.micronaut.http.HttpRequestWrapper;
+import io.micronaut.http.HttpResponse;
 import io.micronaut.http.HttpStatus;
+import io.micronaut.http.client.exceptions.HttpClientResponseException;
 import io.micronaut.http.server.exceptions.response.ErrorResponseProcessor;
 import io.micronaut.problem.ThrowableProblemHandler;
 import java.net.URI;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,9 +57,20 @@ class GlobalExceptionHandlerTest {
     return response;
   };
 
-  private final GlobalExceptionHandler handler = new GlobalExceptionHandler(
-    new ThrowableProblemHandler(responseProcessor)
+  private final ThrowableProblemHandler delegate = new ThrowableProblemHandler(
+    responseProcessor
   );
+
+  private final GlobalExceptionHandler handler = new GlobalExceptionHandler(
+    delegate,
+    null
+  );
+
+  private final GlobalExceptionHandler handlerWithUpstream =
+    new GlobalExceptionHandler(
+      delegate,
+      new UpstreamCallExceptionHandler(delegate)
+    );
 
   private ILoggingEvent lastLoggedEvent() {
     assertFalse(appender.list.isEmpty(), "no log event was recorded");
@@ -120,5 +136,94 @@ class GlobalExceptionHandlerTest {
     assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatus());
     assertEquals(Status.INTERNAL_SERVER_ERROR, problem.getStatus());
     assertNull(problem.getInstance());
+  }
+
+  @Test
+  void wrappedUpstreamFailureBecomesUpstreamProblem() {
+    var response = handlerWithUpstream.handle(
+      HttpRequest.GET("/recipients/commands/link-kick"),
+      new CompletionException(
+        upstreamFailure("kick-auth", HttpStatus.UNAUTHORIZED)
+      )
+    );
+
+    var problem = capturedProblem.get();
+    assertNotNull(problem, "ThrowableProblemHandler did not process a problem");
+    assertEquals(HttpStatus.UNAUTHORIZED, response.getStatus());
+    assertEquals(Status.UNAUTHORIZED, problem.getStatus());
+    assertEquals("upstream_unauthorized", problem.getParameters().get("code"));
+    assertEquals("Kick authorization failed", problem.getTitle());
+    assertEquals(
+      URI.create("/recipients/commands/link-kick"),
+      problem.getInstance()
+    );
+  }
+
+  @Test
+  void wrappedUpstreamFailureWithoutUpstreamHandlerBecomesInternalServerError() {
+    var response = handler.handle(
+      HttpRequest.GET("/recipients/commands/link-kick"),
+      new CompletionException(
+        upstreamFailure("kick-auth", HttpStatus.UNAUTHORIZED)
+      )
+    );
+
+    var problem = capturedProblem.get();
+    assertNotNull(problem, "ThrowableProblemHandler did not process a problem");
+    assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatus());
+    assertEquals(Status.INTERNAL_SERVER_ERROR, problem.getStatus());
+    assertEquals("internal_error", problem.getParameters().get("code"));
+    assertEquals("Internal Server Error", problem.getTitle());
+  }
+
+  @Test
+  void wrappedApiProblemKeepsItsOwnStatus() {
+    var response = handlerWithUpstream.handle(
+      HttpRequest.GET("/recipients/commands/link-kick"),
+      new CompletionException(
+        ApiProblem.of(
+          Status.CONFLICT,
+          "already_linked",
+          "Already linked",
+          "The account is already linked"
+        )
+      )
+    );
+
+    var problem = capturedProblem.get();
+    assertNotNull(problem, "ThrowableProblemHandler did not process a problem");
+    assertEquals(HttpStatus.CONFLICT, response.getStatus());
+    assertEquals(Status.CONFLICT, problem.getStatus());
+    assertEquals("already_linked", problem.getParameters().get("code"));
+    assertEquals(URI.create("/problems/already_linked"), problem.getType());
+    assertEquals("Already linked", problem.getTitle());
+  }
+
+  @Test
+  void wrappedStatusLessProblemIsNotRenderedAsBadRequest() {
+    var response = handler.handle(
+      HttpRequest.GET("/media/commands/prepare-video"),
+      new CompletionException(
+        Problem.builder().withTitle("Incorrect media").build()
+      )
+    );
+
+    var problem = capturedProblem.get();
+    assertNotNull(problem, "ThrowableProblemHandler did not process a problem");
+    assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatus());
+    assertEquals(Status.INTERNAL_SERVER_ERROR, problem.getStatus());
+    assertEquals("internal_error", problem.getParameters().get("code"));
+  }
+
+  private static HttpClientResponseException upstreamFailure(
+    String client,
+    HttpStatus status
+  ) {
+    var exception = new HttpClientResponseException(
+      "Client '%s': %s".formatted(client, status.getReason()),
+      HttpResponse.status(status)
+    );
+    exception.setServiceId(client);
+    return exception;
   }
 }
