@@ -97,6 +97,12 @@ jobs:
             echo "No Swagger YAML files found."
           fi
 
-      - name: Send notification
-        run: |  
-          curl -d "oda-${{ inputs.service }}:${{ inputs.version }} builded" https://ntfy.sh/oda-builds
+      - name: Send success notification
+        if: success()
+        run: |
+          curl -d "oda-${{ inputs.service }}:${{ inputs.version }} successful" https://ntfy.sh/oda-builds
+
+      - name: Send failure notification
+        if: failure()
+        run: |
+          curl -d "oda-${{ inputs.service }}:${{ inputs.version }} failed" https://ntfy.sh/oda-builds
