@@ -34,8 +34,19 @@ public abstract class AbstractMessageHandler<T> implements MessageHandler<T> {
   @Override
   @SuppressWarnings("unchecked")
   public Class<T> payloadClass() {
-    var parameterizedType = (ParameterizedType) this.getClass()
-      .getGenericSuperclass();
-    return (Class<T>) parameterizedType.getActualTypeArguments()[0];
+    Class<?> current = getClass();
+    while (current != null) {
+      var genericSuperclass = current.getGenericSuperclass();
+      if (
+        genericSuperclass instanceof ParameterizedType parameterizedType &&
+        parameterizedType.getRawType() == AbstractMessageHandler.class
+      ) {
+        return (Class<T>) parameterizedType.getActualTypeArguments()[0];
+      }
+      current = current.getSuperclass();
+    }
+    throw new IllegalStateException(
+      "Cannot resolve payload class for " + getClass().getName()
+    );
   }
 }

@@ -10,8 +10,12 @@ import io.micronaut.serde.ObjectMapper;
 import io.micronaut.serde.annotation.Serdeable;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 @Singleton
 public class GoalFacade {
@@ -54,16 +58,29 @@ public class GoalFacade {
 
   @Serdeable
   public static record CountPaymentInDefaultGoalCommand(
-    String paymentId,
-    String recipientId,
-    Amount amount
+    @NotBlank String paymentId,
+    @NotBlank String recipientId,
+    @NotNull @Valid Amount amount
   ) {}
 
   @Serdeable
   public static record CountPaymentInSpecifiedGoalCommand(
-    String paymentId,
-    String recipientId,
-    String goalId,
-    Amount amount
+    @NotBlank String paymentId,
+    @NotBlank String recipientId,
+    @NotBlank String goalId,
+    @NotNull @Valid Amount amount
+  ) {}
+
+  @Serdeable
+  public static record CountPaymentInGoalWithModeAll(
+    @NotNull String paymentId,
+    @Nullable String recipientId,
+    @NotNull @Valid Amount amount
+  ) {}
+
+  @Serdeable
+  public static record SetDefaultGoalAmount(
+    @NotNull String recipientId,
+    @NotNull @Valid Amount amount
   ) {}
 }

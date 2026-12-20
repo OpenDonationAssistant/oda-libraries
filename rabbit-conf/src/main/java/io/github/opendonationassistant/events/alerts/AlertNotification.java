@@ -2,6 +2,7 @@ package io.github.opendonationassistant.events.alerts;
 
 import io.github.opendonationassistant.commons.Amount;
 import io.micronaut.serde.annotation.Serdeable;
+import jakarta.validation.Valid;
 import org.jspecify.annotations.Nullable;
 
 @Serdeable
@@ -10,7 +11,7 @@ public record AlertNotification(
   @Nullable String nickname,
   @Nullable String message,
   String recipientId,
-  @Nullable Amount amount,
+  @Valid @Nullable Amount amount,
   @Nullable AlertMedia media,
   String system
 ) {

@@ -1,13 +1,13 @@
 package io.github.opendonationassistant.events.reel;
 
-import org.jspecify.annotations.Nullable;
-
 import io.micronaut.serde.annotation.Serdeable;
+import jakarta.validation.constraints.NotBlank;
+import org.jspecify.annotations.Nullable;
 
 @Serdeable
 public record ReelRunResult(
-  String recipientId,
+  @NotBlank String recipientId,
   @Nullable String paymentId,
-  String widgetId,
-  String optionId
+  @NotBlank String widgetId,
+  @NotBlank String optionId
 ) {}

@@ -5,6 +5,7 @@ import io.micronaut.rabbitmq.bind.RabbitAcknowledgement;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
+import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import java.util.Map;
 
@@ -43,6 +44,13 @@ public class MessageProcessor {
         Map.of("type", type, "handler", handlerClass)
       );
       ack.ack();
+    } catch (ConstraintViolationException e) {
+      log.error(
+        "Message validation failed",
+        Map.of("type", type, "handler", handlerClass),
+        e
+      );
+      ack.nack(false, false);
     } catch (Exception e) {
       log.error("Error processing message", e);
     }

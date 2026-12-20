@@ -2,6 +2,12 @@ package io.github.opendonationassistant.events.twitch.events;
 
 import io.github.opendonationassistant.events.HasRecipientId;
 import io.micronaut.serde.annotation.Serdeable;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Serdeable
-public record TwitchStreamStartedEvent(String id, String recipientId, String thumbnailUrl) implements HasRecipientId {}
+public record TwitchStreamStartedEvent(
+  @NotBlank String id,
+  @NotBlank String recipientId,
+  @NotNull String thumbnailUrl
+) implements HasRecipientId {}

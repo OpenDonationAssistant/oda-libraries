@@ -4,6 +4,7 @@ import io.micronaut.rabbitmq.annotation.Binding;
 import io.micronaut.rabbitmq.annotation.RabbitClient;
 import io.micronaut.rabbitmq.annotation.RabbitProperty;
 import io.micronaut.serde.annotation.Serdeable;
+import jakarta.validation.constraints.NotBlank;
 import org.jspecify.annotations.Nullable;
 
 @RabbitClient("rpc")
@@ -14,8 +15,8 @@ public interface TokenRPC {
 
   @Serdeable
   public static record TokenRequest(
-    String recipientId,
-    String refreshTokenId
+    @NotBlank String recipientId,
+    @NotBlank String refreshTokenId
   ) {}
 
   @Serdeable

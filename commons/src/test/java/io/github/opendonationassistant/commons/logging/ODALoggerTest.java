@@ -44,6 +44,24 @@ class ODALoggerTest {
     return appender.list.getLast();
   }
 
+  @Test
+  void proxyContextUsesSuperclassLogger() {
+    var fakeLogger = (Logger) LoggerFactory.getLogger(Fake.class);
+    var fakeAppender = new ListAppender<ILoggingEvent>();
+    fakeAppender.start();
+    fakeLogger.addAppender(fakeAppender);
+    try {
+      new ODALogger(new Fake$Definition$Intercepted()).info("via-proxy");
+      assertFalse(fakeAppender.list.isEmpty());
+    } finally {
+      fakeLogger.detachAppender(fakeAppender);
+    }
+  }
+
+  static class Fake {}
+
+  static class Fake$Definition$Intercepted extends Fake {}
+
   private static Map<String, Object> parse(String json) {
     try {
       return ObjectMapper

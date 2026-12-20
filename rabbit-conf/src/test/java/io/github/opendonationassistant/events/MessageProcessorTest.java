@@ -11,9 +11,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.micronaut.rabbitmq.bind.RabbitAcknowledgement;
+import jakarta.validation.ConstraintViolationException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -84,6 +86,19 @@ public class MessageProcessorTest {
     processor.process("testType", message, ack);
 
     verify(ack, never()).ack();
+  }
+
+  @Test
+  public void testNackWithoutRequeueWhenValidationFails()
+    throws IOException {
+    doThrow(new ConstraintViolationException("invalid", Set.of()))
+      .when(handler)
+      .handle(any(byte[].class));
+
+    processor.process("testType", message, ack);
+
+    verify(ack, never()).ack();
+    verify(ack).nack(false, false);
   }
 
   @Test

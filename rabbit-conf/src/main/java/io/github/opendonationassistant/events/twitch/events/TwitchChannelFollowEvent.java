@@ -4,11 +4,13 @@ import java.time.Instant;
 
 import io.github.opendonationassistant.events.HasRecipientId;
 import io.micronaut.serde.annotation.Serdeable;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Serdeable
 public record TwitchChannelFollowEvent(
-  String id,
-  String recipientId,
-  String username,
-  Instant timestamp
+  @NotBlank String id,
+  @NotBlank String recipientId,
+  @NotNull String username,
+  @NotNull Instant timestamp
 ) implements HasRecipientId {}

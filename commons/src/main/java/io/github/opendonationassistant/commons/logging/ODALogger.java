@@ -23,11 +23,22 @@ public class ODALogger {
   private final org.slf4j.Logger log;
 
   public ODALogger(Object context) {
-    this.log = LoggerFactory.getLogger(context.getClass());
+    this(loggerType(context.getClass()));
   }
 
   public ODALogger(Class<?> className) {
     this.log = LoggerFactory.getLogger(className);
+  }
+
+  private static Class<?> loggerType(Class<?> type) {
+    var resolved = type;
+    while (
+      resolved.getName().contains("$Definition$Intercepted") &&
+      resolved.getSuperclass() != null
+    ) {
+      resolved = resolved.getSuperclass();
+    }
+    return resolved;
   }
 
   public void context(Map<String, ?> context) {

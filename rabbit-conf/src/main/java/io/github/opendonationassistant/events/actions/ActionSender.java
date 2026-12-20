@@ -6,6 +6,7 @@ import io.github.opendonationassistant.rabbit.Exchange;
 import io.micronaut.rabbitmq.annotation.Binding;
 import io.micronaut.rabbitmq.annotation.RabbitClient;
 import io.micronaut.serde.annotation.Serdeable;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -35,7 +36,7 @@ public interface ActionSender {
     @Nullable String category,
     @NonNull String provider,
     @NonNull String name,
-    @NonNull Amount amount,
+    @NonNull @Valid Amount amount,
     @Nullable String game,
     Boolean enabled,
     @NonNull Map<String, Object> payload

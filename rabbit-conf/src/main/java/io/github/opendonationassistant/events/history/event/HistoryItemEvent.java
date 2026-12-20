@@ -3,6 +3,9 @@ package io.github.opendonationassistant.events.history.event;
 import io.github.opendonationassistant.commons.Amount;
 import io.github.opendonationassistant.events.HasRecipientId;
 import io.micronaut.serde.annotation.Serdeable;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -10,25 +13,25 @@ import org.jspecify.annotations.Nullable;
 
 @Serdeable
 public record HistoryItemEvent(
-  String id,
-  String type,
-  String recipientId,
-  String system,
+  @NotBlank String id,
+  @NotBlank String type,
+  @NotBlank String recipientId,
+  @NotBlank String system,
   @Nullable String originId,
-  Instant timestamp,
+  @NotNull Instant timestamp,
   @Nullable String nickname,
-  @Nullable Amount amount,
+  @Valid @Nullable Amount amount,
   @Nullable String message,
-  List<String> goals,
-  List<ActionRequest> actions,
+  @NotNull List<String> goals,
+  @NotNull List<@Valid ActionRequest> actions,
   @Nullable Vote vote
 )
   implements HasRecipientId {
   @Serdeable
   public static record ActionRequest(
-    String id,
-    String actionId,
-    String name,
+    @NotBlank String id,
+    @NotBlank String actionId,
+    @NotBlank String name,
     Integer amount,
     Map<String, Object> payload
   ) {}

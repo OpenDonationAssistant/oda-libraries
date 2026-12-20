@@ -3,13 +3,17 @@ package io.github.opendonationassistant.commons;
 import io.micronaut.data.annotation.TypeDef;
 import io.micronaut.serde.annotation.Serdeable;
 import io.micronaut.data.model.DataType;
+import jakarta.validation.constraints.NotNull;
 
 @Serdeable
 @TypeDef(type = DataType.STRING, converter = AmountConverter.class)
 public class Amount {
 
+  @NotNull
   private Integer major;
+  @NotNull
   private Integer minor;
+  @NotNull
   private String currency;
 
   public Amount(Integer major, Integer minor, String currency) {

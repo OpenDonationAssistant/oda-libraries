@@ -12,7 +12,10 @@ import java.util.concurrent.CompletableFuture;
 @RabbitClient("commands")
 public interface ConfigCommandSender {
   ODALogger log = new ODALogger(ConfigCommandSender.class);
-  ObjectMapper mapper = ObjectMapper.getDefault();
+  ObjectMapper mapper = ObjectMapper.create(
+    Map.of("micronaut.serde.serialization.inclusion", "ALWAYS"),
+    "standalone"
+  );
 
   public default CompletableFuture<Void> send(
     ConfigCommand.PutKeyValue command
